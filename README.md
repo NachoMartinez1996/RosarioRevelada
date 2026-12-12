@@ -6,6 +6,7 @@ Archivo fotográfico local, georreferenciado y privado. PWA sin dependencias de 
 - Cámara y galería, coordenadas GPS opcionales, fecha, categoría, notas, ubicación editable.
 - IndexedDB: originales y metadatos. Buscar, filtrar, ordenar, paginar, editar, eliminar.
 - Descargar calles de OpenStreetMap por sectores o importar CSV municipal (NOMBRE/GEOJSON) o GeoJSON WGS84 desde Cartografía. Se almacena localmente y se busca el segmento más próximo; dos calles cercanas sugieren esquina (no garantiza intersección).
+- Plano local interactivo de calles con marcadores de todas las fotos georreferenciadas, selección de registros, zoom, desplazamiento y acceso opcional a OpenStreetMap en línea. Reutiliza la cartografía guardada; no descarga teselas ni requiere bibliotecas externas. No incluye edificios, parques ni otros detalles que no estén en los ejes de calles.
 - Exportación/importación JSON con imágenes; GeoJSON de puntos sin fotos.
 - Claro, oscuro, sistema; instalador, compartir, QR y actualización propia.
 

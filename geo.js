@@ -1,4 +1,4 @@
-// RR release 1.0.2
+// RR release 1.0.3
 'use strict';
 // Indexed, local nearest-road search; coordinates are [longitude,latitude].
 const RRGeo=(()=>{
@@ -15,4 +15,5 @@ function parseFile(raw){const s=raw.replace(/^\uFEFF/,'').trim();if(s.startsWith
 async function download(progress=()=>{}){const boxes=[[-33.10,-60.88,-32.96,-60.705],[-33.10,-60.705,-32.96,-60.53],[-32.96,-60.88,-32.82,-60.705],[-32.96,-60.705,-32.82,-60.53]],servers=[['Private.coffee','https://overpass.private.coffee/api/interpreter'],['Overpass','https://overpass-api.de/api/interpreter']],all=new Map();let last;
 for(let i=0;i<boxes.length;i++){let ok=false;for(const [name,url] of servers){const ctrl=new AbortController(),timer=setTimeout(()=>ctrl.abort(),60000);try{progress('Solicitando sector '+(i+1)+' de '+boxes.length+' · '+name+'…',i,boxes.length);const q='[out:json][timeout:45];way["highway"]["name"]('+boxes[i].join(',')+');out geom;';const res=await fetch(url+'?data='+encodeURIComponent(q),{signal:ctrl.signal,cache:'no-store'});if(!res.ok)throw Error(name+' HTTP '+res.status);progress('Recibiendo sector '+(i+1)+' de '+boxes.length+'…',i,boxes.length);const data=await res.json();if(!Array.isArray(data.elements)||data.remark)throw Error(data.remark?'Respuesta incompleta del servidor': 'Respuesta no válida');for(const e of data.elements)if(e.type==='way')all.set(e.id,e);ok=true;progress('Sector '+(i+1)+' de '+boxes.length+' recibido.',i+1,boxes.length);break;}catch(e){last=e;progress(name+' no respondió correctamente; intentando alternativa…',i,boxes.length);}finally{clearTimeout(timer);}}if(!ok)throw Error('Sector '+(i+1)+' de '+boxes.length+': '+(last?.name==='AbortError'?'tiempo agotado':last?.message||'error de conexión'));}
 progress('Validando calles…',boxes.length,boxes.length);return parse({elements:[...all.values()]});}
-return {parse,parseFile,ingest,nearest,download,count:()=>roads.length};})();
+function visible(west,south,east,north){const x0=Math.floor(west/step),x1=Math.floor(east/step),y0=Math.floor(south/step),y1=Math.floor(north/step);if((x1-x0+1)*(y1-y0+1)>10000)return roads;const ids=new Set();for(let x=x0;x<=x1;x++)for(let y=y0;y<=y1;y++)for(const [i] of grid.get(x+','+y)||[])ids.add(i);return [...ids].map(i=>roads[i]);}
+return {parse,parseFile,ingest,nearest,download,visible,count:()=>roads.length};})();
