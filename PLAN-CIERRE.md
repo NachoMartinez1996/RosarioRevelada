@@ -1,10 +1,18 @@
 # Hoja de ruta — Rosario Revelada
+## v1.2.0 — memoria fotográfica
+- [x] Importación múltiple en cola: revisar EXIF y editar cada foto; guardar, omitir o finalizar conservando las anteriores.
+- [x] Series temporales por nombre normalizado, campo editable, sugerencias, búsqueda y copia JSON compatible con registros anteriores.
+- [x] Antes y después: elegir dos fotografías de una serie o de toda la colección, mostrar cronológicamente en paralelo.
+- [x] Horario de 24 horas HH:mm en galería, plano, comparación y edición (entrada independiente de la configuración AM/PM del sistema).
+- [x] Ignacio confirmó búsqueda sin GPS y plano con tres fotografías.
+- [ ] Pruebas reales de selección múltiple, comparaciones, restauración y teclado Android.
+ 
 ## v1.1.0 — ubicación flexible y memoria fotográfica
 - [x] GPS automático configurable; ubicación manual en el plano y búsqueda local de cruces.
 - [x] Búsqueda de alturas por rangos municipales (punto medio de cuadra, no puerta); requiere importar CSV/GeoJSON con NUMERACION y/o rangos. Mapas OSM antiguos conservados; no inventar alturas.
 - [x] EXIF local (JPEG/TIFF/PNG eXIf): fecha original, GPS si existe; distinguir fecha de captura, importación, modificación y procedencia; editar manualmente.
 - [ ] Verificar con CSV municipal real, fotografías de Android e iOS y pruebas de campo. HEIC y otros formatos sin EXIF compatible requieren entrada manual.
-- [ ] v1.2: importación múltiple, vincular fotografías y comparaciones temporales.
+- [x] v1.2: importación múltiple, vincular fotografías y comparaciones temporales.
 - [ ] v1.3: fotos cercanas, colecciones temáticas, seguimiento de investigaciones.
 - [ ] v2.0: Firebase (sin activar facturación), sincronización y compartición.
  
@@ -32,7 +40,7 @@
 - [x] Exportación geográfica de puntos sin imágenes para futura colaboración.
 - [ ] Pruebas reales en Android/Chrome, GPS sin datos, Safari/iOS, restauración de copia, tamaño de colecciones grandes, descarga cartográfica y precisión por barrio.
 - [ ] Incluir cartografía municipal preempaquetada una vez validada la descarga, licencia, proyección y tamaño; mejorar detección de intersecciones reales y cuadras.
-- [ ] Importación múltiple y fotos relacionadas por ubicación (EXIF y plano incorporados en versiones posteriores).
+- [x] Importación múltiple y vinculación manual por series (v1.2); sugerencias por proximidad pendientes para v1.3.
 - [ ] Firebase Auth + Firestore + Cloud Storage, cola de sincronización, control de acceso y resolución de conflictos. No habilitar facturación sin decisión explícita.
 - [ ] Colecciones compartibles con selección de registros y consentimiento sobre fotos y ubicación.
 

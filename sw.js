@@ -1,6 +1,6 @@
-const VERSION='1.1.0';
+const VERSION='1.2.0';
 const CACHE='rosario-revelada-v'+VERSION;
-const ASSETS=['index.html','style.css','app.js','geo.js','map.js','exif.js','manifest.webmanifest','icon.svg','icon-192.png','icon-512.png','qr.svg'];
+const ASSETS=['index.html','style.css','app.js','geo.js','map.js','exif.js','memory.js','manifest.webmanifest','icon.svg','icon-192.png','icon-512.png','qr.svg'];
 const url=path=>new URL(path,self.registration.scope).href;
 self.addEventListener('install',event=>event.waitUntil((async()=>{
  const cache=await caches.open(CACHE);
@@ -8,7 +8,7 @@ self.addEventListener('install',event=>event.waitUntil((async()=>{
   for(const path of ASSETS){
    const res=await fetch(url(path),{cache:'reload'});
    if(!res.ok)throw Error('No se pudo descargar '+path);
-   if(path==='index.html'||path==='app.js'||path==='geo.js'||path==='map.js'||path==='exif.js'||path==='style.css'){
+   if(path==='index.html'||path==='app.js'||path==='geo.js'||path==='map.js'||path==='exif.js'||path==='memory.js'||path==='style.css'){
     const body=await res.clone().text();
     const marker=path==='index.html'?'data-release="'+VERSION+'"':path==='style.css'?'/* RR release '+VERSION:'// RR release '+VERSION;
     if(!body.includes(marker))throw Error('Archivo de otra versión: '+path);
