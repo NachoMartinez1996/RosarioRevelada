@@ -1,1 +1,13 @@
-# RosarioRevelada
+# Rosario Revelada
+Una ciudad por descubrir, a cada paso.
+
+Archivo fotográfico local, georreferenciado y privado. PWA sin dependencias de interfaz ni cuenta obligatoria. Publicación: GitHub Pages desde main / raíz.
+
+- Cámara y galería, coordenadas GPS opcionales, fecha, categoría, notas, ubicación editable.
+- IndexedDB: originales y metadatos. Buscar, filtrar, ordenar, paginar, editar, eliminar.
+- Descargar calles de OpenStreetMap o importar GeoJSON municipal WGS84 desde Cartografía. Se almacena localmente y se busca el segmento más próximo; dos calles cercanas sugieren esquina (no garantiza intersección).
+- Exportación/importación JSON con imágenes; GeoJSON de puntos sin fotos.
+- Claro, oscuro, sistema; instalador, compartir, QR y actualización propia.
+
+Primera apertura y descarga de calles necesitan conexión. El GPS depende del equipo y sus permisos. La app no sube tus fotos ni tus coordenadas. No borrar datos del sitio sin copia. Las fotos importadas no leen EXIF en esta versión. No se implementó Firebase aún.
+Ver PLAN-CIERRE.md y PWA-INSTALACION.md.
