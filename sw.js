@@ -1,1 +1,32 @@
-const CACHE='rosario-revelada-v1.0.1';const ASSETS=['./','./index.html','./style.css','./app.js','./geo.js','./manifest.webmanifest','./icon.svg','./icon-192.png','./icon-512.png','./qr.svg'];self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(ASSETS))));self.addEventListener('activate',e=>e.waitUntil((async()=>{for(const k of await caches.keys())if(k.startsWith('rosario-revelada-')&&k!==CACHE)await caches.delete(k);await self.clients.claim();})()));self.addEventListener('message',e=>{if(e.data?.type==='SKIP_WAITING')self.skipWaiting();});self.addEventListener('fetch',e=>{const u=new URL(e.request.url);if(e.request.method!=='GET'||u.origin!==self.location.origin||!u.href.startsWith(self.registration.scope))return;if(e.request.mode==='navigate'){e.respondWith(caches.match('./index.html',{cacheName:CACHE}).then(r=>r||fetch(e.request)));return;}e.respondWith(caches.match(e.request,{cacheName:CACHE}).then(r=>r||fetch(e.request)));});
+const VERSION='1.0.2';
+const CACHE='rosario-revelada-v'+VERSION;
+const ASSETS=['index.html','style.css','app.js','geo.js','manifest.webmanifest','icon.svg','icon-192.png','icon-512.png','qr.svg'];
+const url=path=>new URL(path,self.registration.scope).href;
+self.addEventListener('install',event=>event.waitUntil((async()=>{
+ const cache=await caches.open(CACHE);
+ try{
+  for(const path of ASSETS){
+   const res=await fetch(url(path),{cache:'reload'});
+   if(!res.ok)throw Error('No se pudo descargar '+path);
+   if(path==='index.html'||path==='app.js'||path==='geo.js'){
+    const body=await res.clone().text();
+    const marker=path==='index.html'?'data-release="'+VERSION+'"':'// RR release '+VERSION;
+    if(!body.includes(marker))throw Error('Archivo de otra versión: '+path);
+   }
+   await cache.put(url(path),res);
+  }
+  const html=await cache.match(url('index.html'));
+  await cache.put(url(''),html);
+ }catch(e){await caches.delete(CACHE);throw e;}
+})()));
+self.addEventListener('activate',event=>event.waitUntil((async()=>{
+ for(const k of await caches.keys())if(k.startsWith('rosario-revelada-')&&k!==CACHE)await caches.delete(k);
+ await self.clients.claim();
+})()));
+self.addEventListener('message',event=>{if(event.data?.type==='SKIP_WAITING')event.waitUntil(self.skipWaiting());});
+self.addEventListener('fetch',event=>{
+ const u=new URL(event.request.url);
+ if(event.request.method!=='GET'||u.origin!==self.location.origin||!u.href.startsWith(self.registration.scope))return;
+ if(event.request.mode==='navigate'){event.respondWith(caches.open(CACHE).then(c=>c.match(url('index.html'))).then(res=>res||fetch(event.request)));return;}
+ event.respondWith(caches.open(CACHE).then(c=>c.match(event.request)).then(res=>res||fetch(event.request)));
+});

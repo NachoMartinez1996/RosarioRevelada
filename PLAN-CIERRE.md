@@ -1,4 +1,10 @@
 # Hoja de ruta — Rosario Revelada
+## v1.0.2 — actualización coherente
+- [x] Descargar recursos nuevos evitando reutilización de caché HTTP; validar la versión de HTML y scripts antes de activar el service worker. No borrar IndexedDB ni mapas.
+- [x] Mostrar estado al aplicar la actualización, comprobar manualmente y evitar interrupciones de edición o descarga en curso.
+- [x] Primera descarga real confirmada por Ignacio: 20.307 tramos con la interfaz v1.0.0.
+- [ ] Confirmar en Android que la actualización llega al footer sin perder cartografía.
+
 ## v1.0.1 — primera prueba real (12/12/2026)
 - [x] Ocultar solicitud de persistencia cuando ya está concedida.
 - [x] Desglosar fotos, cartografía y estimación de datos de la app frente al total del origen.
