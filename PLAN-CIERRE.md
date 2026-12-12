@@ -1,4 +1,10 @@
 # Hoja de ruta — Rosario Revelada
+## v1.2.1 — acceso a alturas
+- [x] Consulta opcional Georef nacional, solo dirección escrita, con confirmación manual, tiempo límite y reutilización local de resultados guardados en fotos.
+- [x] Preparación para alojar cartografía municipal validada en GitHub: conversor, índice y descarga desde la PWA cuando exista la base; advertencia antes de reemplazar mapa numerado con OSM.
+- [ ] Obtener CSV real: el portal no respondió; no se publicaron datos ficticios. Verificar condiciones de reutilización y cobertura, ejecutar conversor y publicar ambos archivos.
+- [ ] Verificar consulta Georef en Android (respuesta real/CORS no comprobados).
+ 
 ## v1.2.0 — memoria fotográfica
 - [x] Importación múltiple en cola: revisar EXIF y editar cada foto; guardar, omitir o finalizar conservando las anteriores.
 - [x] Series temporales por nombre normalizado, campo editable, sugerencias, búsqueda y copia JSON compatible con registros anteriores.
