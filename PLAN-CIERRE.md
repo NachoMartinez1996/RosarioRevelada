@@ -1,4 +1,11 @@
 # Hoja de ruta — Rosario Revelada
+## v1.0.1 — primera prueba real (12/12/2026)
+- [x] Ocultar solicitud de persistencia cuando ya está concedida.
+- [x] Desglosar fotos, cartografía y estimación de datos de la app frente al total del origen.
+- [x] Actualizar servidor alternativo de Overpass a private.coffee; consulta dividida en cuatro sectores con progreso real, errores visibles y guardado solo si todos se completan.
+- [x] Importar CSV municipal con NOMBRE y GEOJSON, además de GeoJSON WGS84.
+- [ ] Validar descarga real y CSV oficial en Android; obtener y alojar cartografía estática validada en GitHub Pages (no disponible todavía).
+
 ## v1.0.0
 - [x] Captura, importación individual, GPS, edición y galería local.
 - [x] IndexedDB, búsqueda, filtro, orden, paginación, exportación/importación sin reemplazar IDs.
