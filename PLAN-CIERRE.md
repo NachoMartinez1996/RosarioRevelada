@@ -1,4 +1,16 @@
 # Hoja de ruta — Rosario Revelada
+## v1.1.0 — ubicación flexible y memoria fotográfica
+- [x] GPS automático configurable; ubicación manual en el plano y búsqueda local de cruces.
+- [x] Búsqueda de alturas por rangos municipales (punto medio de cuadra, no puerta); requiere importar CSV/GeoJSON con NUMERACION y/o rangos. Mapas OSM antiguos conservados; no inventar alturas.
+- [x] EXIF local (JPEG/TIFF/PNG eXIf): fecha original, GPS si existe; distinguir fecha de captura, importación, modificación y procedencia; editar manualmente.
+- [ ] Verificar con CSV municipal real, fotografías de Android e iOS y pruebas de campo. HEIC y otros formatos sin EXIF compatible requieren entrada manual.
+- [ ] v1.2: importación múltiple, vincular fotografías y comparaciones temporales.
+- [ ] v1.3: fotos cercanas, colecciones temáticas, seguimiento de investigaciones.
+- [ ] v2.0: Firebase (sin activar facturación), sincronización y compartición.
+ 
+## v1.0.3–1.0.4
+- [x] Plano interactivo local de calles, marcadores de fotos, zoom, desplazamiento, vista de Rosario y colección; correcciones offline.
+ 
 ## v1.0.2 — actualización coherente
 - [x] Descargar recursos nuevos evitando reutilización de caché HTTP; validar la versión de HTML y scripts antes de activar el service worker. No borrar IndexedDB ni mapas.
 - [x] Mostrar estado al aplicar la actualización, comprobar manualmente y evitar interrupciones de edición o descarga en curso.
@@ -20,7 +32,7 @@
 - [x] Exportación geográfica de puntos sin imágenes para futura colaboración.
 - [ ] Pruebas reales en Android/Chrome, GPS sin datos, Safari/iOS, restauración de copia, tamaño de colecciones grandes, descarga cartográfica y precisión por barrio.
 - [ ] Incluir cartografía municipal preempaquetada una vez validada la descarga, licencia, proyección y tamaño; mejorar detección de intersecciones reales y cuadras.
-- [ ] EXIF, importación múltiple, mapa interactivo local, fotos relacionadas por ubicación.
+- [ ] Importación múltiple y fotos relacionadas por ubicación (EXIF y plano incorporados en versiones posteriores).
 - [ ] Firebase Auth + Firestore + Cloud Storage, cola de sincronización, control de acceso y resolución de conflictos. No habilitar facturación sin decisión explícita.
 - [ ] Colecciones compartibles con selección de registros y consentimiento sobre fotos y ubicación.
 

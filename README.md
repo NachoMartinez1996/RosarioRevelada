@@ -10,5 +10,5 @@ Archivo fotográfico local, georreferenciado y privado. PWA sin dependencias de 
 - Exportación/importación JSON con imágenes; GeoJSON de puntos sin fotos.
 - Claro, oscuro, sistema; instalador, compartir, QR y actualización propia.
 
-Primera apertura y descarga de calles necesitan conexión. El GPS depende del equipo y sus permisos. La app no sube tus fotos ni tus coordenadas. No borrar datos del sitio sin copia. Las fotos importadas no leen EXIF en esta versión. No se implementó Firebase aún.
+Primera apertura y descarga de calles necesitan conexión. El GPS depende del equipo y sus permisos. La app no sube tus fotos ni tus coordenadas. No borrar datos del sitio sin copia. Lectura local de EXIF en JPEG, TIFF y PNG con bloque eXIf; fecha original y GPS si existen, modificación del archivo como fecha aproximada. HEIC y otros formatos sin parser específico permiten edición manual. Geocodificación directa local de intersecciones y alturas (estas últimas requieren importar CSV municipal con rangos de numeración); selección manual sobre el plano y GPS automático configurable. No se implementó Firebase aún.
 Ver PLAN-CIERRE.md y PWA-INSTALACION.md.
