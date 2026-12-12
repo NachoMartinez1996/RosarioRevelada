@@ -1,4 +1,4 @@
-const VERSION='1.0.3';
+const VERSION='1.0.4';
 const CACHE='rosario-revelada-v'+VERSION;
 const ASSETS=['index.html','style.css','app.js','geo.js','map.js','manifest.webmanifest','icon.svg','icon-192.png','icon-512.png','qr.svg'];
 const url=path=>new URL(path,self.registration.scope).href;

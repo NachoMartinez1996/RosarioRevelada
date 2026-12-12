@@ -1,4 +1,4 @@
-// RR release 1.0.3
+// RR release 1.0.4
 'use strict';
 // Indexed, local nearest-road search; coordinates are [longitude,latitude].
 const RRGeo=(()=>{
