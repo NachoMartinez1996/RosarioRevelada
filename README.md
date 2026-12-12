@@ -15,3 +15,5 @@ Ver PLAN-CIERRE.md y PWA-INSTALACION.md.
 - Importación múltiple con revisión secuencial, series temporales editables y comparación cronológica de dos fotografías, local y sin Internet. Fecha y hora en formato de 24 horas.
 
 - Alternativa explícita de geocodificación Georef nacional con Internet (solo dirección escrita); resultados guardados reutilizables localmente. Preparación de cartografía municipal estática: ver data/README.md. El archivo real aún no se ha incorporado.
+
+- Exploración local: fotos cercanas a una referencia (GPS puntual, plano u otra foto), colecciones temáticas múltiples y seguimiento de investigaciones con estados y notas; filtros combinables y exportación compatible. Las distancias son en línea recta y la referencia GPS no se almacena.

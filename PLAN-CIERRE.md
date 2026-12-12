@@ -1,4 +1,12 @@
 # Hoja de ruta — Rosario Revelada
+## v1.3.0 — exploración e investigación
+- [x] Fotografías cercanas: radio de 100 m a 5 km, referencia GPS puntual, punto en plano o fotografía, distancia geodésica local y orden por proximidad. Combina filtros; no persiste la referencia GPS.
+- [x] Colecciones temáticas múltiples por fotografía, editables, sugerencias de nombres existentes, filtro y búsqueda; independientes de categoría y serie temporal.
+- [x] Estados de investigación (sin investigación, pendiente, en curso, investigada), anotaciones de preguntas/fuentes/conclusiones, contador y acceso directo a pendientes/en curso. Los registros antiguos con categoría Pendientes de investigación se interpretan como pendientes salvo estado explícito.
+- [x] Nuevos campos incluidos en copia JSON v1 y exportación GeoJSON; sin migración destructiva ni cambios de IndexedDB.
+- [ ] Validar en Android los filtros combinados, GPS puntual, selección manual y restauración de copias.
+- [ ] Mantener pendiente la base municipal completa y la sincronización Firebase; no activar facturación.
+ 
 ## v1.2.1 — acceso a alturas
 - [x] Consulta opcional Georef nacional, solo dirección escrita, con confirmación manual, tiempo límite y reutilización local de resultados guardados en fotos.
 - [x] Preparación para alojar cartografía municipal validada en GitHub: conversor, índice y descarga desde la PWA cuando exista la base; advertencia antes de reemplazar mapa numerado con OSM.
@@ -19,7 +27,7 @@
 - [x] EXIF local (JPEG/TIFF/PNG eXIf): fecha original, GPS si existe; distinguir fecha de captura, importación, modificación y procedencia; editar manualmente.
 - [ ] Verificar con CSV municipal real, fotografías de Android e iOS y pruebas de campo. HEIC y otros formatos sin EXIF compatible requieren entrada manual.
 - [x] v1.2: importación múltiple, vincular fotografías y comparaciones temporales.
-- [ ] v1.3: fotos cercanas, colecciones temáticas, seguimiento de investigaciones.
+- [x] v1.3: fotos cercanas, colecciones temáticas, seguimiento de investigaciones.
 - [ ] v2.0: Firebase (sin activar facturación), sincronización y compartición.
  
 ## v1.0.3–1.0.4

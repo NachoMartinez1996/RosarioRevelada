@@ -1,4 +1,4 @@
-// RR release 1.2.1
+// RR release 1.3.0
 'use strict';
 const RRMap=(()=>{
  const K=111320,C=Math.cos(33*Math.PI/180),ORIGIN=[-60.65,-32.95];
@@ -46,7 +46,7 @@ const RRMap=(()=>{
   if(typeof ResizeObserver==='function')new ResizeObserver(invalidate).observe(canvas);else window.addEventListener('resize',invalidate);new MutationObserver(invalidate).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
   function finishPick(lon,lat){if(!picker)return;const fn=picker;picker=null;$('useMapCenter').hidden=true;panel.hidden=true;fn({lon,lat});}
   $('useMapCenter').onclick=()=>{const [lon,lat]=geo(...center);finishPick(lon,lat);};
-  function pick(initial,callback){open();picker=callback;$('useMapCenter').hidden=false;$('localMapStatus').textContent='Tocá el lugar de la fotografía o desplazá el plano y usá su centro. Cerrar cancela.';if(initial)fitCoords([world(initial.lon,initial.lat)],500);invalidate();}
+  function pick(initial,callback,message='Tocá el lugar de la fotografía o desplazá el plano y usá su centro. Cerrar cancela.'){open();picker=callback;$('useMapCenter').hidden=false;$('localMapStatus').textContent=message;if(initial)fitCoords([world(initial.lon,initial.lat)],500);invalidate();}
   return {open,pick,refresh,setSource:s=>{if(s)source=s;refresh();},network:()=>{if(!panel.hidden)showDetail();}};
  }
  return {create};
