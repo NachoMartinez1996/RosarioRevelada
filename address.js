@@ -1,4 +1,4 @@
-// RR release 1.3.0
+// RR release 1.3.1
 'use strict';
 const RRAddress=(()=>{
 const key=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[.,]/g,' ').replace(/\s+/g,' ').trim().replace(/\s+rosario(?:\s+santa fe)?$/,'');

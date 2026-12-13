@@ -1,4 +1,4 @@
-// RR release 1.3.0
+// RR release 1.3.1
 'use strict';
 const $=id=>document.getElementById(id);
 const baseCats=['Arte urbano','Arquitectura','Patrimonio histórico','Placas','Curiosidades','Comercios','Ofertas','Frases','Monumentos','Pendientes de investigación','Otros'];
@@ -105,9 +105,14 @@ $('share').onclick=async()=>{const msg='Rosario Revelada · Una ciudad por descu
 if('serviceWorker' in navigator){
  let updating=false,checkBusy=false,reloadIssued=false;
  const label=$('updateText'),btn=$('updateNow');
- const show=()=>{if(!swRegistration?.waiting||!navigator.serviceWorker.controller||updating)return;label.textContent='Hay una nueva revelación disponible.';btn.disabled=false;$('update').hidden=false;};
+ const releaseDetails=document.createElement('details'),releaseSummary=document.createElement('summary'),releaseNote=document.createElement('p');
+ releaseDetails.hidden=true;releaseDetails.style.cssText='flex-basis:100%;max-height:35vh;overflow:auto;min-width:0';releaseSummary.textContent='¿Qué trae esta actualización?';releaseSummary.style.cursor='pointer';releaseDetails.append(releaseSummary,releaseNote);$('update').insertBefore(releaseDetails,btn);
+ let releaseWorker=null,releaseRequest=0;
+ function syncReleaseNotes(){const w=swRegistration?.waiting;releaseDetails.hidden=!w;if(w!==releaseWorker){releaseWorker=w;releaseRequest++;releaseDetails.open=false;releaseNote.textContent='Consultá las novedades de esta versión.';}}
+ releaseDetails.addEventListener('toggle',()=>{if(!releaseDetails.open)return;const w=swRegistration?.waiting,request=++releaseRequest;releaseNote.textContent='Consultando novedades…';if(!w){releaseNote.textContent='No hay una versión pendiente.';return;}const channel=new MessageChannel();const finish=value=>{channel.port1.close();if(request===releaseRequest&&w===swRegistration?.waiting)releaseNote.textContent=value;};const timer=setTimeout(()=>finish('No hay novedades detalladas disponibles para esta versión.'),2500);channel.port1.onmessage=e=>{clearTimeout(timer);const d=e.data;finish(d?.type==='PWA_RELEASE_NOTES'&&typeof d.notes==='string'&&d.notes.trim()?'Versión '+d.version+' · '+d.notes:'No hay novedades detalladas disponibles para esta versión.');};try{w.postMessage({type:'PWA_GET_RELEASE_NOTES'},[channel.port2]);}catch{clearTimeout(timer);finish('No se pudieron consultar las novedades.');}});
+ const show=()=>{syncReleaseNotes();if(!swRegistration?.waiting||!navigator.serviceWorker.controller||updating)return;label.textContent='Hay una nueva revelación disponible.';btn.disabled=false;$('update').hidden=false;};
  const reload=()=>{if(reloadIssued)return;reloadIssued=true;location.reload();};
- navigator.serviceWorker.addEventListener('controllerchange',()=>{if(updating){reload();}else if(!draft&&!mapBusy){label.textContent='Hay una nueva versión activa. Recargá para aplicarla.';btn.disabled=false;$('update').hidden=false;}});
+ navigator.serviceWorker.addEventListener('controllerchange',()=>{syncReleaseNotes();if(updating){reload();}else if(!draft&&!mapBusy){label.textContent='Hay una nueva versión activa. Recargá para aplicarla.';btn.disabled=false;$('update').hidden=false;}});
  const watch=w=>{if(!w)return;w.addEventListener('statechange',()=>{if(w.state==='installed')show();if(w.state==='redundant'&&updating&&!reloadIssued){updating=false;btn.disabled=false;label.textContent='No se pudo aplicar la actualización. Reintentá.';}});};
  async function check(manual=false){if(!swRegistration||checkBusy)return;checkBusy=true;try{await swRegistration.update();show();if(manual&&!swRegistration.waiting&&!swRegistration.installing)toast('No hay una actualización pendiente.');else if(manual&&swRegistration.installing)toast('Descargando nueva versión…');}catch(e){if(manual)toast('No se pudo comprobar la actualización. Revisá Internet.');}finally{checkBusy=false;}}
  let initPromise=null;

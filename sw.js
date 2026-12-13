@@ -1,4 +1,4 @@
-const VERSION='1.3.0';
+const VERSION='1.3.1';
 const CACHE='rosario-revelada-v'+VERSION;
 const ASSETS=['index.html','style.css','app.js','geo.js','map.js','exif.js','memory.js','address.js','explore.js','manifest.webmanifest','icon.svg','icon-192.png','icon-512.png','qr.svg'];
 const url=path=>new URL(path,self.registration.scope).href;
@@ -30,3 +30,5 @@ self.addEventListener('fetch',event=>{
  if(event.request.mode==='navigate'){event.respondWith(caches.open(CACHE).then(c=>c.match(url('index.html'))).then(res=>res||fetch(event.request)));return;}
  event.respondWith(caches.open(CACHE).then(c=>c.match(event.request)).then(res=>res||fetch(event.request)));
 });
+// Actualizar estos datos en cada publicación.
+self.addEventListener('message',event=>{if(event.data?.type==='PWA_GET_RELEASE_NOTES'&&event.ports[0])event.ports[0].postMessage({"type":"PWA_RELEASE_NOTES","version":"1.3.1","notes":"Ahora podés consultar qué trae una actualización antes de decidir si instalarla o dejarla para más tarde."});});
