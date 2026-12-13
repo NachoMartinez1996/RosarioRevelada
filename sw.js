@@ -1,4 +1,4 @@
-const VERSION='1.3.2';
+const VERSION='1.3.3';
 const CACHE='rosario-revelada-v'+VERSION;
 const ASSETS=['index.html','pwa-contact.js?v=1','style.css','app.js','geo.js','map.js','exif.js','memory.js','address.js','explore.js','manifest.webmanifest','icon.svg','icon-192.png','icon-512.png','qr.svg'];
 const url=path=>new URL(path,self.registration.scope).href;
@@ -31,4 +31,4 @@ self.addEventListener('fetch',event=>{
  event.respondWith(caches.open(CACHE).then(c=>c.match(event.request)).then(res=>res||fetch(event.request)));
 });
 // Actualizar estos datos en cada publicación.
-self.addEventListener('message',event=>{if(event.data?.type==='PWA_GET_RELEASE_NOTES'&&event.ports[0])event.ports[0].postMessage({"type":"PWA_RELEASE_NOTES","version":"1.3.2","notes":"Agregamos Contacto y sugerencias para enviar ideas, consultas o informes de errores con el nombre y la versión de la aplicación."});});
+self.addEventListener('message',event=>{if(event.data?.type==='PWA_GET_RELEASE_NOTES'&&event.ports[0])event.ports[0].postMessage({"type":"PWA_RELEASE_NOTES","version":"1.3.3","notes":"Se recupera la foto en edición con sus campos y ubicación. Corregimos la preparación para uso sin conexión."});});

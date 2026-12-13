@@ -1,4 +1,14 @@
 # Hoja de ruta — Rosario Revelada
+
+## Revisión PWA del 13/12/2026 · 1.3.3
+
+- [x] Se guarda la foto en edición con ubicación, notas y campos incompletos en IndexedDB. Si el original cambió, se protege y se recupera una copia. Se corrigieron los identificadores de versión que impedían completar la instalación.
+- [x] Pruebas locales con datos ficticios. Recuperación del borrador y la foto, rechazo, cancelación, deduplicación y persistencia en navegador.
+- [x] Guía común v1.1, versión visible, caché y novedades comprobadas. En Chromium se probaron los tres temas, la copia de enlace e invitación, los enlaces de contacto sin envío, teclado y foco del diálogo, reapertura sin red y actualización fallida y pospuesta.
+- [ ] Instalar en Android e iOS y validar orientación, zoom, lector de pantalla, compartir y apertura de canales externos. El borrador cubre la foto activa del lote. Las fotos todavía sin revisar quedan fuera. Validar cámara, GPS y permisos en Android.
+
+Los resultados corresponden a la rama de trabajo. La revisión no modifica las reglas ni los datos de producción.
+
 ## v1.3.0 — exploración e investigación
 - [x] Fotografías cercanas: radio de 100 m a 5 km, referencia GPS puntual, punto en plano o fotografía, distancia geodésica local y orden por proximidad. Combina filtros; no persiste la referencia GPS.
 - [x] Colecciones temáticas múltiples por fotografía, editables, sugerencias de nombres existentes, filtro y búsqueda; independientes de categoría y serie temporal.

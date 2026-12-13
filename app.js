@@ -1,4 +1,4 @@
-// RR release 1.3.1
+// RR release 1.3.3
 'use strict';
 const $=id=>document.getElementById(id);
 const baseCats=['Arte urbano','Arquitectura','Patrimonio histórico','Placas','Curiosidades','Comercios','Ofertas','Frases','Monumentos','Pendientes de investigación','Otros'];
@@ -28,12 +28,70 @@ const q=normalize($('search').value),cat=$('filter').value,themeKey=$('themeFilt
 if(!list.length){root.append(text('p',records.length?'No hay coincidencias.':'Tu ciudad todavía espera ser revelada. Sacá tu primera foto.','empty'));return;}
 for(const r of list.slice((page-1)*12,page*12)){const card=document.createElement('article');card.className='record';const im=document.createElement('img');const url=URL.createObjectURL(r.photo);urls.push(url);im.src=url;im.alt=r.title||'Fotografía registrada';im.loading='lazy';im.tabIndex=0;im.setAttribute('role','button');const enlarge=()=>{const full=new Image();full.src=url;full.alt=im.alt;modal(r.title||'Fotografía',full);};im.onclick=enlarge;im.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();enlarge();}};const body=document.createElement('div');body.className='content';body.append(text('h3',r.title||'Sin título'),text('p',RRMemory.formatDate(r.date),'small'),text('p',r.address|| (r.geo?'📍 '+r.geo.lat.toFixed(5)+', '+r.geo.lon.toFixed(5):'Sin ubicación')),text('p',r.category||'Sin categoría','small'));if(r.series)body.append(text('p','Serie: '+r.series,'small'));if(r.notes)body.append(text('p',r.notes));const themes=RRExplore.collections(r.collections),state=RRExplore.research(r);if(themes.length)body.append(text('p','Colecciones: '+themes.join(' · '),'small'));if(state!=='none')body.append(text('p','Investigación: '+RRExplore.labels[state],'rr-research-state'));if(r.researchNotes)body.append(text('p',r.researchNotes,'small'));if(nearCenter)body.append(text('p',RRExplore.formatDistance(distances.get(r.id))+' desde la referencia','rr-research-state'));const actions=document.createElement('div');actions.className='actions';actions.append(button('Editar','secondary',async()=>{if(saving||batch){toast('Finalizá la importación o el guardado primero.');return;}if(draft&&!await abandon())return;start({...r},false);}),button('Eliminar','danger',async()=>{if(await modal('Eliminar fotografía','Se eliminará del dispositivo. Conservá una copia si querés recuperarla.',{ok:'Eliminar',cancel:true})){try{await write('records',s=>s.delete(r.id));await refresh();toast('Fotografía eliminada');}catch(e){error(e);}}}));if(r.series&&records.some(x=>x.id!==r.id&&RRMemory.seriesKey(x.series)===RRMemory.seriesKey(r.series)))actions.append(button('Comparar serie','secondary',()=>openCompare(r.series,r.id)));if(r.geo){actions.append(button('Ver en plano','subtle',()=>localMap.open(r.id)),button('Fotos cerca de aquí','secondary',()=>{openNearby();$('nearPhoto').value=r.id;setNearby(r.geo,r.address||r.title||'fotografía de referencia');}));}body.append(actions);card.append(im,body);root.append(card);}}
 ['search','filter','sort','themeFilter','researchFilter'].forEach(id=>$(id).addEventListener(id==='search'?'input':'change',()=>{page=1;render();}));$('prev').onclick=()=>{page--;render();};$('next').onclick=()=>{page++;render();};
-function status(msg){const g=draft?.geo;const names={device:'GPS',exif:'Ubicación EXIF',manual:'Punto elegido en el plano',address:'Dirección aproximada',georef:'Dirección aproximada (Georef)'};$('geoStatus').textContent=msg||(g?(names[g.source]||'Coordenadas')+': '+g.lat.toFixed(5)+', '+g.lon.toFixed(5)+(Number.isFinite(g.accuracy)?' · margen ±'+Math.round(g.accuracy)+' m':''):'Sin coordenadas. Escribí una dirección o elegí un punto.');}
+function status(msg){if(draftReady&&!saving)keepDraft();const g=draft?.geo;const names={device:'GPS',exif:'Ubicación EXIF',manual:'Punto elegido en el plano',address:'Dirección aproximada',georef:'Dirección aproximada (Georef)'};$('geoStatus').textContent=msg||(g?(names[g.source]||'Coordenadas')+': '+g.lat.toFixed(5)+', '+g.lon.toFixed(5)+(Number.isFinite(g.accuracy)?' · margen ±'+Math.round(g.accuracy)+' m':''):'Sin coordenadas. Escribí una dirección o elegí un punto.');}
 function dateStatus(){const labels={'exif-original':'Fecha original recuperada de EXIF.','exif-digitized':'Fecha de digitalización EXIF; revisá si coincide con la captura.','exif-modified':'Fecha de modificación EXIF; no necesariamente es la captura.','file-modified':'Fecha aproximada: modificación del archivo, no necesariamente captura.','import':'Fecha de importación; corregila si conocés la original.','camera':'Fecha de captura estimada por el dispositivo.','manual':'Fecha indicada manualmente.','legacy':'Fecha registrada anteriormente; origen no confirmado.'};$('dateStatus').textContent=labels[draft?.dateSource||'legacy']||labels.legacy;}
 function syncFields(){if(!draft)return;draft.title=$('title').value.trim();draft.address=$('address').value.trim();draft.category=$('category').value.trim();draft.notes=$('notes').value.trim();draft.collections=RRExplore.collections($('themes').value);draft.researchStatus=$('researchState').value;draft.researchNotes=$('researchNotes').value.trim();draft.series=$('series').value.trim().replace(/\s+/g,' ');const date=RRMemory.parseDate($('dateDay').value,$('dateTime').value);if(!Number.isFinite(date)){draft.date=NaN;return;}if(editorDate()!==localDate(draft.date)){draft.date=date;draft.dateSource='manual';draft.dateOffset=null;}}
-function start(r,isNew=true){if(previewURL)URL.revokeObjectURL(previewURL);geoToken++;draft=r;previewURL=URL.createObjectURL(r.photo);$('preview').src=previewURL;$('editorTitle').textContent=isNew?'Nuevo descubrimiento':'Editar descubrimiento';for(const key of ['title','address','category','notes','series'])$(key).value=r[key]||'';setEditorDate(r.date);$('themes').value=RRExplore.collections(r.collections).join('\n');$('researchState').value=RRExplore.research(r);$('researchNotes').value=r.researchNotes||'';$('exploreFields').open=RRExplore.collections(r.collections).length>0||RRExplore.research(r)!=='none'||!!r.researchNotes;refreshExistingThemes();$('editor').hidden=false;$('addressResults').hidden=true;batchStatus();dateStatus();status();$('editor').scrollIntoView({behavior:'smooth',block:'start'});}
+// Foto y campos separados para no volver a escribir el archivo con cada tecla.
+// El borrador no forma parte de la colección ni de las copias exportables.
+const draftFields=['title','address','category','series','notes','researchNotes','researchState','themes','dateDay','dateTime'];
+let editingBase=null, draftReady=false, draftPhotoStored=false;
+function keepDraft(initial=false){
+ if(!draft||!draftReady||saving&&!initial)return;
+ const current=draft;
+ const fields=Object.fromEntries(draftFields.map(id=>[id,$(id).value]));
+ const {photo,...data}=current;
+ return write('settings',store=>{
+  if(initial||!draftPhotoStored)store.put(photo,'draft-photo');
+  store.put({data,fields,base:editingBase},'draft-editor');
+ }).then(()=>{
+  if(current===draft)draftPhotoStored=true;
+  if(current===draft)$('draftStatus').textContent='Borrador de esta foto guardado en el dispositivo.';
+ },()=>{
+  if(current===draft)$('draftStatus').textContent='No se pudo conservar el borrador. Guardá la foto antes de salir.';
+ });
+}
+function deleteDraft(store){
+ store.delete('draft-editor');
+ store.delete('draft-photo');
+}
+function saveRecord(){
+ return new Promise((resolve,reject)=>{
+  const tx=db.transaction(['records','settings'],'readwrite');
+  const records=tx.objectStore('records');
+  const request=records.get(draft.id);
+  tx.oncomplete=resolve;
+  tx.onabort=()=>reject(tx.error||Error('No se pudo guardar la fotografía'));
+  request.onsuccess=()=>{
+   // No reemplazar la revisión modificada en otra pestaña ni resucitar una baja.
+   const previous=request.result;
+   if((previous?.updatedAt??null)!==editingBase || (editingBase===null && previous)) {
+    tx.abort();toast('Cambió el original. Recargá para recuperar el borrador como copia.');return;
+   }
+   records.put(draft);
+   deleteDraft(tx.objectStore('settings'));
+  };
+ });
+}
+async function restoreDraft(){
+ const [saved,photo]=await Promise.all(['draft-editor','draft-photo'].map(key=>read('settings',key)));
+ if(!saved?.data?.id||!(photo instanceof Blob)||!saved.fields||draft)return;
+ const record={...saved.data,photo};
+ const previous=records.find(r=>r.id===record.id);
+ const conflict=(previous?.updatedAt??null)!==saved.base || (saved.base===null && previous);
+ if(conflict)record.id=crypto.randomUUID();
+ start(record,conflict||!previous,true);
+ for(const id of draftFields)if(typeof saved.fields[id]==='string')$(id).value=saved.fields[id];
+ $('draftStatus').textContent=conflict?'Cambió la fotografía original. Se recuperó el borrador como una copia independiente.':'Borrador recuperado. Revisalo antes de guardar.';
+}
+$('recordForm').addEventListener('input',()=>keepDraft());
+$('recordForm').addEventListener('change',()=>keepDraft());
+function start(r,isNew=true,restoring=false){draftReady=false;draftPhotoStored=restoring;editingBase=isNew?null:r.updatedAt??null;if(previewURL)URL.revokeObjectURL(previewURL);geoToken++;draft=r;previewURL=URL.createObjectURL(r.photo);$('preview').src=previewURL;$('editorTitle').textContent=isNew?'Nuevo descubrimiento':'Editar descubrimiento';for(const key of ['title','address','category','notes','series'])$(key).value=r[key]||'';setEditorDate(r.date);$('themes').value=RRExplore.collections(r.collections).join('\n');$('researchState').value=RRExplore.research(r);$('researchNotes').value=r.researchNotes||'';$('exploreFields').open=RRExplore.collections(r.collections).length>0||RRExplore.research(r)!=='none'||!!r.researchNotes;refreshExistingThemes();$('editor').hidden=false;$('addressResults').hidden=true;batchStatus();dateStatus();status();draftReady=true;if(!restoring)keepDraft(true);$('editor').scrollIntoView({behavior:'smooth',block:'start'});}
 async function abandon(){if(!draft)return true;return modal('Descartar edición','Hay una fotografía o cambios que todavía no se guardaron.',{ok:'Descartar',cancel:true});}
-function closeEditor(){geoToken++;draft=null;$('addressResults').hidden=true;if(previewURL)URL.revokeObjectURL(previewURL);previewURL=null;$('preview').removeAttribute('src');$('editor').hidden=true;$('save').disabled=false;}
+function closeEditor(saved=false){
+ draftReady=false;
+ if(!saved)write('settings',deleteDraft).catch(error);
+ $('draftStatus').textContent='';
+ geoToken++;draft=null;$('addressResults').hidden=true;if(previewURL)URL.revokeObjectURL(previewURL);previewURL=null;$('preview').removeAttribute('src');$('editor').hidden=true;$('save').disabled=false;}
 $('cancel').onclick=async()=>{if(saving)return;if(batch){if(await modal('Omitir fotografía','Esta fotografía no se guardará. Continuarás con las siguientes.',{ok:'Omitir',cancel:true})){closeEditor();batch.skipped++;await nextBatch();}}else if(await abandon())closeEditor();};
 function batchStatus(){const b=$('batchInfo');b.hidden=!batch;$('cancel').textContent=batch?'Omitir foto':'Cancelar';if(batch)$('batchStatus').textContent='Foto '+batch.index+' de '+batch.total+' · '+batch.saved+' guardadas · '+batch.skipped+' omitidas';}
 async function nextBatch(){if(!batch)return;if(batch.index>=batch.total){const done=batch;batch=null;batchStatus();toast('Importación finalizada: '+done.saved+' guardadas, '+done.skipped+' omitidas.');return;}const file=batch.files[batch.index++];await selected(file,false);}
@@ -54,9 +112,9 @@ $('onlineAddress').onclick=async()=>{if(!draft)return;const q=$('address').value
 let captureFix=null,captureSeq=0;
 function preCapture(){const seq=++captureSeq;captureFix=null;if(navigator.geolocation)navigator.geolocation.getCurrentPosition(p=>{if(seq===captureSeq)captureFix={lat:p.coords.latitude,lon:p.coords.longitude,accuracy:p.coords.accuracy,capturedAt:p.timestamp,source:'device'};},()=>{},{enableHighAccuracy:true,timeout:15000,maximumAge:0});}
 $('camera').onclick=()=>{if(draft||batch||saving){toast('Guardá o finalizá la edición antes de sacar otra foto.');return;}captureFix=null;if(autoGps())preCapture();$('cameraFile').click();};$('gallery').onclick=()=>{if(draft||batch||saving){toast('Guardá o finalizá la edición antes de importar.');return;}$('galleryFile').click();};
-async function selected(file,camera){if(!file)return;if(draft||!file.type.startsWith('image/')){toast('Seleccioná una imagen compatible o cerrá la edición actual.');return;}const now=Date.now(),fix=camera&&autoGps()&&captureFix&&now-captureFix.capturedAt<120000?captureFix:null;const fileDate=!camera&&file.lastModified>0&&file.lastModified<=now?file.lastModified:now;const r={id:crypto.randomUUID(),photo:file,date:camera?now:fileDate,dateSource:camera?'camera':fileDate===now?'import':'file-modified',dateOffset:null,createdAt:now,updatedAt:now,geo:fix,title:'',address:'',category:'',notes:'',addressSource:null};start(r,true);$('save').disabled=true;status('Leyendo metadatos de la fotografía…');const token=geoToken;try{const meta=await RRExif.read(file);if(draft?.id!==r.id)return;if(meta.date&&draft.dateSource!=='manual'&&editorDate()===localDate(r.date)){draft.date=meta.date;draft.dateSource=meta.dateSource;draft.dateOffset=meta.dateOffset;setEditorDate(meta.date);dateStatus();}if(geoToken!==token)return;if(meta.geo){draft.geo=meta.geo;status();resolveStreet();}else if(camera&&autoGps()){if(fix)resolveStreet();else locate();}else status('Sin ubicación EXIF. Podés buscar la dirección o elegir un punto sin GPS.');}finally{if(draft?.id===r.id)$('save').disabled=false;}}
+async function selected(file,camera){if(!file)return;if(draft||!file.type.startsWith('image/')){toast('Seleccioná una imagen compatible o cerrá la edición actual.');return;}const now=Date.now(),fix=camera&&autoGps()&&captureFix&&now-captureFix.capturedAt<120000?captureFix:null;const fileDate=!camera&&file.lastModified>0&&file.lastModified<=now?file.lastModified:now;const r={id:crypto.randomUUID(),photo:file,date:camera?now:fileDate,dateSource:camera?'camera':fileDate===now?'import':'file-modified',dateOffset:null,createdAt:now,updatedAt:now,geo:fix,title:'',address:'',category:'',notes:'',addressSource:null};start(r,true);$('save').disabled=true;status('Leyendo metadatos de la fotografía…');const token=geoToken;try{const meta=await RRExif.read(file);if(draft?.id!==r.id)return;if(meta.date&&draft.dateSource!=='manual'&&editorDate()===localDate(r.date)){draft.date=meta.date;draft.dateSource=meta.dateSource;draft.dateOffset=meta.dateOffset;setEditorDate(meta.date);dateStatus();}if(geoToken!==token)return;if(meta.geo){draft.geo=meta.geo;status();resolveStreet();}else if(camera&&autoGps()){if(fix)resolveStreet();else locate();}else status('Sin ubicación EXIF. Podés buscar la dirección o elegir un punto sin GPS.');}finally{if(draft?.id===r.id){$('save').disabled=false;keepDraft();}}}
 $('cameraFile').onchange=e=>{selected(e.target.files[0],true);e.target.value='';};$('galleryFile').onchange=async e=>{const files=[...e.target.files].filter(f=>f.type.startsWith('image/'));e.target.value='';if(!files.length||draft||batch||saving)return;if(files.length===1){await selected(files[0],false);return;}batch={files,total:files.length,index:0,saved:0,skipped:0};await nextBatch();};
-$('recordForm').onsubmit=async e=>{e.preventDefault();if(!draft||saving||$('save').disabled)return;const parsed=RRMemory.parseDate($('dateDay').value,$('dateTime').value);if(!Number.isFinite(parsed)){toast('Revisá la fecha y la hora (00:00 a 23:59).');return;}syncFields();saving=true;$('save').disabled=true;$('cancel').disabled=true;$('endBatch').disabled=true;try{draft.updatedAt=Date.now();await put('records',draft);closeEditor();if(batch)batch.saved++;page=1;try{await refresh();}catch(e){error(e);}if(batch)await nextBatch();else toast('¡Descubrimiento guardado!');}catch(e){error(e);}finally{saving=false;$('save').disabled=false;$('cancel').disabled=false;$('endBatch').disabled=false;}};
+$('recordForm').onsubmit=async e=>{e.preventDefault();if(!draft||saving||$('save').disabled)return;const parsed=RRMemory.parseDate($('dateDay').value,$('dateTime').value);if(!Number.isFinite(parsed)){toast('Revisá la fecha y la hora (00:00 a 23:59).');return;}syncFields();saving=true;$('save').disabled=true;$('cancel').disabled=true;$('endBatch').disabled=true;try{draft.updatedAt=Date.now();await saveRecord();closeEditor(true);if(batch)batch.saved++;page=1;try{await refresh();}catch(e){error(e);}if(batch)await nextBatch();else toast('¡Descubrimiento guardado!');}catch(e){error(e);}finally{saving=false;$('save').disabled=false;$('cancel').disabled=false;$('endBatch').disabled=false;}};
 function mapStatus(meta){localMap.setSource(meta?.source);$('mapSetup').hidden=RRGeo.count()>0;$('mapStatus').textContent=RRGeo.count()?RRGeo.count().toLocaleString('es-AR')+' tramos disponibles sin conexión · '+RRGeo.numberedCount().toLocaleString('es-AR')+' con numeración · '+(meta?.source||'plano local'):'Todavía no hay calles descargadas. El GPS y los registros funcionan igualmente.';}
 async function saveMap(list,source){await put('settings',{list,source,date:Date.now()},'roads');RRGeo.ingest(list);mapBytes=new Blob([JSON.stringify(list)]).size;mapStatus({source});if(draft?.geo)resolveStreet();await storage();}
 let hostedMeta=null;
@@ -101,7 +159,10 @@ window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEven
 $('hideInstall').onclick=()=>{sessionStorage.setItem('rr-install-hidden','1');installBanner();};
 async function install(){if(installEvent){const e=installEvent;installEvent=null;try{await e.prompt();const choice=await e.userChoice;if(choice.outcome==='accepted'){$('installBanner').hidden=true;return;}}catch(err){console.error(err);}}await modal('Instalar Rosario Revelada','Android / Chrome: menú ⋮ → Instalar aplicación o Añadir a pantalla de inicio.\n\n iPhone / Safari: Compartir → Añadir a pantalla de inicio.\n\n Computadora: buscá el icono de instalación en la barra de direcciones.');}
 $('install').onclick=install;$('installHelp').onclick=install;installBanner();
-$('share').onclick=async()=>{const msg='Rosario Revelada · Una ciudad por descubrir, a cada paso.';const box=document.createElement('div');box.append(text('p',msg),text('p',appURL,'small'));const qr=new Image();qr.src='qr.svg';qr.alt='QR de Rosario Revelada';qr.width=180;box.append(qr);const actions=document.createElement('div');actions.className='actions';actions.append(button('Copiar enlace','secondary',async()=>{try{await navigator.clipboard.writeText(appURL);toast('Enlace copiado');}catch(e){toast('Copiá el enlace que aparece arriba.');}}));if(navigator.share)actions.append(button('Compartir…','secondary',async()=>{try{await navigator.share({title:'Rosario Revelada',text:msg,url:appURL});}catch(e){if(e.name!=='AbortError')error(e);}}));box.append(actions);modal('Compartir la aplicación',box);};
+$('share').onclick=async()=>{const msg='Rosario Revelada · Una ciudad por descubrir, a cada paso.';const box=document.createElement('div');box.append(text('p',msg),text('p',appURL,'small'));const qr=new Image();qr.src='qr.svg';qr.alt='QR de Rosario Revelada';qr.width=180;box.append(qr);const actions=document.createElement('div');actions.className='actions';actions.append(button('Copiar enlace','secondary',async()=>{try{await navigator.clipboard.writeText(appURL);toast('Enlace copiado');}catch(e){toast('Copiá el enlace que aparece arriba.');}}));actions.append(button('Copiar texto y enlace','secondary',async()=>{
+ try{await navigator.clipboard.writeText(msg+'\n'+appURL);toast('Mensaje y enlace copiados');}
+ catch{toast('Seleccioná el mensaje y el enlace que aparecen arriba.');}
+}));if(navigator.share)actions.append(button('Compartir…','secondary',async()=>{try{await navigator.share({title:'Rosario Revelada',text:msg,url:appURL});}catch(e){if(e.name!=='AbortError')error(e);}}));box.append(actions);modal('Compartir la aplicación',box);};
 if('serviceWorker' in navigator){
  let updating=false,checkBusy=false,reloadIssued=false;
  const label=$('updateText'),btn=$('updateNow');
@@ -129,4 +190,4 @@ if('serviceWorker' in navigator){
  btn.onclick=()=>{if(draft||batch||saving||mapBusy){toast('Guardá la edición o terminá la importación o descarga antes de actualizar.');return;}if(updating)return;const w=swRegistration?.waiting;if(!w){if(label.textContent.startsWith('Hay una nueva versión activa')){reload();return;}check(true);return;}updating=true;btn.disabled=true;label.textContent='Aplicando actualización…';w.postMessage({type:'SKIP_WAITING'});setTimeout(()=>{if(updating&&!reloadIssued){updating=false;btn.disabled=false;label.textContent='La actualización todavía no se aplicó. Reintentá o reabrí la aplicación.';}},20000);};
  $('later').onclick=()=>{if(!updating)$('update').hidden=true;};
 }else{$('checkUpdate').hidden=true;}
-(async()=>{try{db=await openDB();const map=await read('settings','roads');if(map){RRGeo.ingest(map.list);mapBytes=new Blob([JSON.stringify(map.list)]).size;}mapStatus(map);await refresh();}catch(e){error(e);$('count').textContent='No se pudo abrir el almacenamiento local.';}})();
+(async()=>{try{db=await openDB();const map=await read('settings','roads');if(map){RRGeo.ingest(map.list);mapBytes=new Blob([JSON.stringify(map.list)]).size;}mapStatus(map);await refresh();await restoreDraft();}catch(e){error(e);$('count').textContent='No se pudo abrir el almacenamiento local.';}})();
