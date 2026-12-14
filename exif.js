@@ -1,4 +1,4 @@
-// RR release 1.3.1
+// RR release 1.3.4
 'use strict';
 const RRExif=(()=>{
 function tiff(buffer,start=0,end=buffer.byteLength){const d=new DataView(buffer);if(start+8>end)return {};const order=d.getUint16(start),le=order===0x4949;if(!le&&order!==0x4d4d)return {};const check=(o,n)=>Number.isSafeInteger(o)&&o>=start&&n>=0&&o+n<=end;const u16=o=>{if(!check(o,2))throw Error('EXIF bounds');return d.getUint16(o,le);},u32=o=>{if(!check(o,4))throw Error('EXIF bounds');return d.getUint32(o,le);};if(u16(start+2)!==42)return {};

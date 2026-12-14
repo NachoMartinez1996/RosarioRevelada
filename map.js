@@ -1,4 +1,4 @@
-// RR release 1.3.1
+// RR release 1.3.4
 'use strict';
 const RRMap=(()=>{
  const K=111320,C=Math.cos(33*Math.PI/180),ORIGIN=[-60.65,-32.95];

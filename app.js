@@ -1,4 +1,4 @@
-// RR release 1.3.1
+// RR release 1.3.4
 'use strict';
 const $=id=>document.getElementById(id);
 const baseCats=['Arte urbano','Arquitectura','Patrimonio histórico','Placas','Curiosidades','Comercios','Ofertas','Frases','Monumentos','Pendientes de investigación','Otros'];
