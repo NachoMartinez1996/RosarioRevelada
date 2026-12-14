@@ -1,6 +1,6 @@
-const VERSION='1.3.2';
+const VERSION='1.3.3';
 const CACHE='rosario-revelada-v'+VERSION;
-const ASSETS=['index.html','pwa-contact.js?v=1','style.css','app.js','geo.js','map.js','exif.js','memory.js','address.js','explore.js','manifest.webmanifest','icon.svg','icon-192.png','icon-512.png','qr.svg'];
+const ASSETS=["./pwa-latest.js?v=1",'index.html','pwa-contact.js?v=1','style.css','app.js','geo.js','map.js','exif.js','memory.js','address.js','explore.js','manifest.webmanifest','icon.svg','icon-192.png','icon-512.png','qr.svg'];
 const url=path=>new URL(path,self.registration.scope).href;
 self.addEventListener('install',event=>event.waitUntil((async()=>{
  const cache=await caches.open(CACHE);
@@ -24,11 +24,11 @@ self.addEventListener('activate',event=>event.waitUntil((async()=>{
  await self.clients.claim();
 })()));
 self.addEventListener('message',event=>{if(event.data?.type==='SKIP_WAITING')event.waitUntil(self.skipWaiting());});
-self.addEventListener('fetch',event=>{
+self.addEventListener('fetch',event=>{if(new URL(event.request.url).pathname===new URL("pwa-release.json",self.registration.scope).pathname)return;
  const u=new URL(event.request.url);
  if(event.request.method!=='GET'||u.origin!==self.location.origin||!u.href.startsWith(self.registration.scope))return;
  if(event.request.mode==='navigate'){event.respondWith(caches.open(CACHE).then(c=>c.match(url('index.html'))).then(res=>res||fetch(event.request)));return;}
  event.respondWith(caches.open(CACHE).then(c=>c.match(event.request)).then(res=>res||fetch(event.request)));
 });
 // Actualizar estos datos en cada publicación.
-self.addEventListener('message',event=>{if(event.data?.type==='PWA_GET_RELEASE_NOTES'&&event.ports[0])event.ports[0].postMessage({"type":"PWA_RELEASE_NOTES","version":"1.3.2","notes":"Agregamos Contacto y sugerencias para enviar ideas, consultas o informes de errores con el nombre y la versión de la aplicación."});});
+self.addEventListener('message',event=>{if(event.data?.type==='PWA_GET_RELEASE_NOTES'&&event.ports[0])event.ports[0].postMessage({"type":"PWA_RELEASE_NOTES","version":"1.3.3","notes":"La búsqueda comprueba la última publicación, permite saltar versiones intermedias y muestra las novedades acumuladas disponibles antes de instalar. Se conservan los datos.","history":[["1.3.2","Agregamos Contacto y sugerencias para enviar ideas, consultas o informes de errores con el nombre y la versión de la aplicación."],["1.3.3","La búsqueda comprueba la última publicación, permite saltar versiones intermedias y muestra las novedades acumuladas disponibles antes de instalar. Se conservan los datos."]]});});
