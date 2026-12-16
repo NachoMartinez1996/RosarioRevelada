@@ -1,4 +1,4 @@
-// RR release 1.3.4
+// RR release 1.3.5
 'use strict';
 // Indexed, local nearest-road search; coordinates are [longitude,latitude].
 const RRGeo=(()=>{
@@ -13,9 +13,25 @@ function nearest(lat,lon,accuracy=0){if(!roads.length)return null;const p=[lon,l
 // CSV exported by Rosario's open data portal: quoted GeoJSON in a column.
 function csvRows(s,sep){const rows=[];let row=[],field='',quoted=false;for(let i=0;i<s.length;i++){const c=s[i];if(quoted){if(c==='"'&&s[i+1]==='"'){field+='"';i++;}else if(c==='"')quoted=false;else field+=c;}else if(c==='"'&&!field)quoted=true;else if(c===sep){row.push(field);field='';}else if(c==='\n'||c==='\r'){if(c==='\r'&&s[i+1]==='\n')i++;row.push(field);if(row.some(x=>x.trim()))rows.push(row);row=[];field='';}else field+=c;}if(quoted)throw Error('CSV incompleto');row.push(field);if(row.some(x=>x.trim()))rows.push(row);return rows;}
 function parseFile(raw){const s=raw.replace(/^\uFEFF/,'').trim();if(s.startsWith('{')||s.startsWith('['))return parse(JSON.parse(s));for(const sep of [',',';','\t']){const headLine=s.split(/\r?\n/,1)[0];const head=csvRows(headLine,sep)[0]?.map(x=>x.trim().toUpperCase())||[];const n=head.indexOf('NOMBRE'),g=head.indexOf('GEOJSON');if(n<0||g<0)continue;const rows=csvRows(s,sep);rows.shift();const features=[];let skipped=0;for(const row of rows){if(!row[n]||!row[g]){skipped++;continue;}try{let geo=JSON.parse(row[g]);if(typeof geo==='string')geo=JSON.parse(geo);if(geo.type==='Feature')geo=geo.geometry;features.push({type:'Feature',properties:Object.fromEntries(head.map((k,i)=>[k,row[i]])),geometry:geo});}catch(e){skipped++;}}const list=parse({type:'FeatureCollection',features});if(skipped||list.length<features.length)console.warn('Filas cartográficas omitidas:',skipped,'; geometrías no reconocidas o múltiples posibles');return list;}throw Error('El CSV debe contener las columnas NOMBRE y GEOJSON. Descargá Ejes de calles (CSV), no GML.');}
-async function download(progress=()=>{}){const boxes=[[-33.10,-60.88,-32.96,-60.705],[-33.10,-60.705,-32.96,-60.53],[-32.96,-60.88,-32.82,-60.705],[-32.96,-60.705,-32.82,-60.53]],servers=[['Private.coffee','https://overpass.private.coffee/api/interpreter'],['Overpass','https://overpass-api.de/api/interpreter']],all=new Map();let last;
-for(let i=0;i<boxes.length;i++){let ok=false;for(const [name,url] of servers){const ctrl=new AbortController(),timer=setTimeout(()=>ctrl.abort(),60000);try{progress('Solicitando sector '+(i+1)+' de '+boxes.length+' · '+name+'…',i,boxes.length);const q='[out:json][timeout:45];way["highway"]["name"]('+boxes[i].join(',')+');out geom;';const res=await fetch(url+'?data='+encodeURIComponent(q),{signal:ctrl.signal,cache:'no-store'});if(!res.ok)throw Error(name+' HTTP '+res.status);progress('Recibiendo sector '+(i+1)+' de '+boxes.length+'…',i,boxes.length);const data=await res.json();if(!Array.isArray(data.elements)||data.remark)throw Error(data.remark?'Respuesta incompleta del servidor': 'Respuesta no válida');for(const e of data.elements)if(e.type==='way')all.set(e.id,e);ok=true;progress('Sector '+(i+1)+' de '+boxes.length+' recibido.',i+1,boxes.length);break;}catch(e){last=e;progress(name+' no respondió correctamente; intentando alternativa…',i,boxes.length);}finally{clearTimeout(timer);}}if(!ok)throw Error('Sector '+(i+1)+' de '+boxes.length+': '+(last?.name==='AbortError'?'tiempo agotado':last?.message||'error de conexión'));}
-progress('Validando calles…',boxes.length,boxes.length);return parse({elements:[...all.values()]});}
+async function download(progress=()=>{}){
+ const boxes=[[-33.10,-60.88,-32.96,-60.705],[-33.10,-60.705,-32.96,-60.53],[-32.96,-60.88,-32.82,-60.705],[-32.96,-60.705,-32.82,-60.53]].map(box=>({box,depth:0})),
+ servers=[['Private.coffee','https://overpass.private.coffee/api/interpreter'],['Overpass','https://overpass-api.de/api/interpreter']],all=new Map();let done=0;
+ function split([s,w,n,e]){const y=(s+n)/2,x=(w+e)/2;return [[s,w,y,x],[s,x,y,e],[y,w,n,x],[y,x,n,e]];}
+ while(done<boxes.length){const {box,depth}=boxes[done];let ok=false,last,canSplit=false;
+  for(const [name,url] of servers){const ctrl=new AbortController(),timer=setTimeout(()=>ctrl.abort(),60000);
+   try{progress('Solicitando sector '+(done+1)+' de '+boxes.length+' · '+name+'…',done,boxes.length);const q='[out:json][timeout:45];way["highway"]["name"]('+box.join(',')+');out geom;';
+    const res=await fetch(url+'?data='+encodeURIComponent(q),{signal:ctrl.signal,cache:'no-store'});
+    if(!res.ok){const err=Error(name+' HTTP '+res.status);err.status=res.status;throw err;}
+    progress('Recibiendo sector '+(done+1)+' de '+boxes.length+'…',done,boxes.length);const data=await res.json();
+    if(!Array.isArray(data.elements)||data.remark){const err=Error(data.remark?'Respuesta incompleta del servidor':'Respuesta no válida');err.splittable=!!data.remark;throw err;}
+    for(const e of data.elements)if(e.type==='way')all.set(e.id,e);ok=true;break;
+   }catch(e){last=e;if(e.status===429){throw Error(name+' está limitando las consultas (HTTP 429). Reintentá más tarde.');}canSplit=canSplit||[502,503,504].includes(e.status)||e.name==='AbortError'||e.splittable===true;progress(name+' no respondió correctamente; intentando alternativa…',done,boxes.length);}finally{clearTimeout(timer);}
+  }
+  if(ok){done++;progress('Sector '+done+' de '+boxes.length+' recibido.',done,boxes.length);continue;}
+  if(depth===0&&canSplit){boxes.splice(done,1,...split(box).map(box=>({box,depth:1})));progress('Servidor ocupado: dividimos el sector en partes más pequeñas…',done,boxes.length);continue;}
+  throw Error('Sector '+(done+1)+' de '+boxes.length+': '+(last?.name==='AbortError'?'tiempo agotado':last?.message||'error de conexión'));
+ }
+ progress('Validando calles…',boxes.length,boxes.length);return parse({elements:[...all.values()]});}
 function visible(west,south,east,north){const x0=Math.floor(west/step),x1=Math.floor(east/step),y0=Math.floor(south/step),y1=Math.floor(north/step);if((x1-x0+1)*(y1-y0+1)>10000)return roads;const ids=new Set();for(let x=x0;x<=x1;x++)for(let y=y0;y<=y1;y++)for(const [i] of grid.get(x+','+y)||[])ids.add(i);return [...ids].map(i=>roads[i]);}
 const norm=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[.,]/g,' ').replace(/\s+/g,' ').trim();
 const clean=s=>norm(s).replace(/^(?:calle|avenida|av|pasaje|pje|boulevard|bulevar|bv)\s+/,'');
