@@ -1,4 +1,4 @@
-// RR release 1.3.5
+// RR release 1.3.6
 'use strict';
 const RRExplore=(()=>{
 const key=s=>String(s||'').normalize('NFC').trim().replace(/\s+/g,' ').toLocaleLowerCase('es-AR');
