@@ -1,0 +1,43 @@
+name: Preparar plano vectorial de Rosario
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/cartografia-osm.yml'
+      - 'scripts/generar-plano-osm.py'
+permissions:
+  contents: write
+concurrency:
+  group: cartografia-osm
+  cancel-in-progress: false
+jobs:
+  generar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Instalar herramientas
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y osmium-tool
+          python -m pip install osmium
+      - name: Descargar extracto OSM y recortar Rosario
+        run: |
+          curl --fail --location --retry 3 --retry-delay 10 --max-time 600 https://download.geofabrik.de/south-america/argentina-latest.osm.pbf -o /tmp/argentina.osm.pbf
+          osmium extract -b -60.88,-33.10,-60.53,-32.82 -s complete_ways /tmp/argentina.osm.pbf -o /tmp/rosario.osm.pbf
+          python scripts/generar-plano-osm.py /tmp/rosario.osm.pbf
+      - name: Validar formato con el lector de la aplicación
+        run: |
+          node -e "const fs=require('fs'),vm=require('vm');const g=vm.runInNewContext(fs.readFileSync('geo.js','utf8')+'\\nRRGeo;');const d=JSON.parse(fs.readFileSync('data/rosario-osm.geojson','utf8'));if(g.parse(d).length!==d.count)throw Error('Cantidad incompatible');"
+      - name: Publicar archivo de datos
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/rosario-osm.geojson
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m "Actualizar plano OSM de Rosario (Geofabrik, ODbL)"
+          git pull --rebase origin main
+          git push origin HEAD:main
