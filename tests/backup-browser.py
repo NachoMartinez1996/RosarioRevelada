@@ -15,6 +15,16 @@ try:
   ctx.route('**/*',lambda route: route.continue_() if route.request.url.startswith(base) or route.request.url.startswith('data:') else route.abort())
   page=ctx.new_page()
   page.goto(base)
+  expect(page.locator('#pwa-dock')).to_be_visible()
+  assert page.locator('#pwa-dock').evaluate('e=>getComputedStyle(e).position')=='fixed'
+  expect(page.locator('#pwa-settings-open')).to_be_visible()
+  page.locator('#pwa-settings-open').click()
+  expect(page.locator('#pwa-settings-menu[open]')).to_be_visible()
+  page.locator('#pwa-settings-close').click()
+  assert abs(page.locator('.rr-camera-dock').evaluate('e=>e.getBoundingClientRect().bottom')-page.locator('#pwa-dock').evaluate('e=>e.getBoundingClientRect().top'))<2
+  page.locator('#share').click()
+  expect(page.locator('#dialog[open]')).to_be_visible()
+  page.locator('#dialogOK').click()
   page.locator('#backup').evaluate("e=>e.closest('details').open=true")
   expect(page.locator('#storageStatus')).to_contain_text('Rosario Revelada',timeout=20000)
   photo='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAACklEQVR4nGNgAAAAAgABSK+kcQAAAABJRU5ErkJggg=='
