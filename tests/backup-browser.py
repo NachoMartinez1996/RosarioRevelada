@@ -54,14 +54,28 @@ try:
   expect(page.locator('#storageStatus')).to_contain_text('Rosario Revelada',timeout=20000)
   assert export()[0]['title']=='Foto ficticia'
   # Automatic independent download after camera save. Use a fictitious PNG.
-  page.evaluate("localStorage.setItem('rr-auto-gps','off')")
+  ctx.grant_permissions(['geolocation'],origin=base)
+  ctx.set_geolocation({'latitude':-32.948,'longitude':-60.67,'accuracy':5})
+  page.evaluate("localStorage.setItem('rr-auto-gps','on')")
+
   raw=base64.b64decode(photo.split(',',1)[1])
   page.locator('#cameraFile').set_input_files({'name':'camera.png','mimeType':'image/png','buffer':raw})
   expect(page.locator('#quickSave')).to_be_enabled()
+  page.wait_for_function("draft?.geo?.lat === -32.948 && draft?.geo?.lon === -60.67")
+  page.locator('#title').fill('Prueba GPS externa')
+  page.locator('#address').fill('Casiano Casas (ficticia)')
+  page.locator('#notes').fill('Nota de recuperación')
+  page.locator('#category').fill('Arquitectura')
   with page.expect_download() as auto:
    page.locator('#quickSave').click()
   assert auto.value.suggested_filename.endswith('.png')
-  assert auto.value.path().read_bytes()==raw
+  enriched=auto.value.path().read_bytes()
+  assert enriched!=raw
+  def rr_meta(p,content,mime='image/png'):
+   return p.evaluate("(async({data,type})=>RRPhotoMeta.read(new Blob([Uint8Array.from(atob(data),c=>c.charCodeAt(0))],{type})))",{'data':base64.b64encode(content).decode(),'type':mime})
+  saved_meta=rr_meta(page,enriched)
+  assert saved_meta['geo']['lat']==-32.948 and saved_meta['address']=='Casiano Casas (ficticia)' and saved_meta['notes']=='Nota de recuperación'
+
   expect(page.locator('#count')).to_have_text('2 fotografías registradas')
   page.locator('#backupZip').evaluate("e=>e.closest('details').open=true")
   def zipped(partial=False):
@@ -104,9 +118,46 @@ try:
   expect(other.locator('#count')).to_have_text('Colección incompleta: 1 de 2 fotografías esperadas')
   restore_zip(full)
   expect(other.locator('#count')).to_have_text('2 fotografías registradas')
+  # Retain exact original behind explicit privacy notice.
+  card=other.locator('#records article').filter(has_text='Prueba GPS externa')
+  card.get_by_role('button',name='Original sin modificar',exact=True).click()
   with other.expect_download() as single:
-   other.get_by_role('button',name='Descargar original',exact=True).first.click()
+   other.locator('#dialogOK').click()
   assert single.value.path().read_bytes()==raw
+  # The user's real workflow: delete test capture, import its standalone image,
+  # verify GPS + address + note, save, and reject importing same ID again.
+  card.get_by_role('button',name='Eliminar',exact=True).click()
+  other.locator('#dialogOK').click()
+  expect(other.locator('#count')).to_have_text('1 fotografía registrada')
+  other.locator('#galleryFile').set_input_files({'name':'restored.png','mimeType':'image/png','buffer':enriched})
+  expect(other.locator('#editor')).to_be_visible()
+  expect(other.locator('#address')).to_have_value('Casiano Casas (ficticia)')
+  expect(other.locator('#title')).to_have_value('Prueba GPS externa')
+  expect(other.locator('#notes')).to_have_value('Nota de recuperación')
+  expect(other.locator('#geoStatus')).to_contain_text('-32.94800, -60.67000')
+  other.locator('#quickSave').click()
+  expect(other.locator('#count')).to_have_text('2 fotografías registradas')
+  other.locator('#galleryFile').set_input_files({'name':'duplicate.png','mimeType':'image/png','buffer':enriched})
+  expect(other.locator('#toast')).to_contain_text('Esta ficha ya existe')
+  expect(other.locator('#editor')).not_to_be_visible()
+  expect(other.locator('#count')).to_have_text('2 fotografías registradas')
+  # Private setting applies to download and survives reload.
+  other.locator('#pwa-settings-open').click()
+  other.locator('#includePhotoMetadata').uncheck()
+  other.locator('#pwa-settings-close').click()
+  with other.expect_download() as private:
+   card.get_by_role('button',name='Descargar foto',exact=True).click()
+  assert 'privada' in private.value.suggested_filename
+  clean=private.value.path().read_bytes()
+  assert rr_meta(other,clean) is None and b'GPSLatitude' not in clean
+  other.locator('#galleryFile').set_input_files({'name':'private.png','mimeType':'image/png','buffer':clean})
+  expect(other.locator('#editor')).to_be_visible()
+  expect(other.locator('#address')).to_have_value('')
+  expect(other.locator('#geoStatus')).to_contain_text('Sin ubicación EXIF')
+  other.locator('#cancel').click()
+  other.locator('#dialogOK').click()
+  expect(other.locator('#editor')).not_to_be_visible()
+
   other.locator('#backupZip').evaluate("e=>e.closest('details').open=true")
   other.locator('#zipFile').set_input_files({'name':'bad.zip','mimeType':'application/zip','buffer':full[:-4]})
   expect(other.locator('#archiveStatus')).to_contain_text('ZIP')
@@ -118,7 +169,36 @@ try:
   other.reload()
   other.locator('#pwa-settings-open').click()
   expect(other.locator('#autoOriginal')).not_to_be_checked()
+  expect(other.locator('#includePhotoMetadata')).not_to_be_checked()
   other.locator('#pwa-settings-close').click()
+  # Unsupported format: when metadata enabled, download a one-photo ZIP;
+  # privacy mode refuses unsupported images instead of leaking original metadata.
+  other.locator('#pwa-settings-open').click()
+  other.locator('#includePhotoMetadata').check()
+  other.locator('#autoOriginal').check()
+  other.locator('#pwa-settings-close').click()
+  other.evaluate("localStorage.setItem('rr-auto-gps','off')")
+  gif=base64.b64decode('R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7')
+  other.locator('#cameraFile').set_input_files({'name':'example.gif','mimeType':'image/gif','buffer':gif})
+  expect(other.locator('#quickSave')).to_be_enabled()
+  with other.expect_download() as fallback:
+   other.locator('#quickSave').click()
+  assert fallback.value.suggested_filename.endswith('.zip')
+  with zipfile.ZipFile(fallback.value.path()) as z:
+   manifest=json.loads(z.read('coleccion.json'))
+   assert len(manifest['records'])==1 and z.read(manifest['records'][0]['photoFile'])==gif
+  expect(other.locator('#count')).to_have_text('3 fotografías registradas')
+  other.locator('#pwa-settings-open').click()
+  other.locator('#includePhotoMetadata').uncheck()
+  other.locator('#pwa-settings-close').click()
+  other.locator('#cameraFile').set_input_files({'name':'unsupported.gif','mimeType':'image/gif','buffer':gif})
+  expect(other.locator('#quickSave')).to_be_enabled()
+  downloads=[]
+  other.on('download',lambda d:downloads.append(d))
+  other.locator('#quickSave').click()
+  expect(other.locator('#toast')).to_contain_text('No se pudo crear una copia sin metadatos')
+  assert downloads==[]
+  expect(other.locator('#count')).to_have_text('4 fotografías registradas')
   browser.close()
 finally:
  server.shutdown()

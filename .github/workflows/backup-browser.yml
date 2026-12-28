@@ -8,6 +8,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: node tests/photo-backup.cjs
+      - run: node tests/photo-metadata.cjs
       - run: pip install playwright
       - run: python -m playwright install --with-deps chromium
       - run: python tests/backup-browser.py
