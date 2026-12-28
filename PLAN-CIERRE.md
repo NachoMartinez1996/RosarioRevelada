@@ -61,3 +61,10 @@
 ## Decisiones técnicas
 Cada registro tiene UUID, foto original Blob, date/createdAt/updatedAt, geo (lat/lon/accuracy/capturedAt/source), dirección editable y addressSource, título, notas, categoría. No se confunde ubicación actual con foto importada. No hay geocodificación remota por defecto. El mapa local se guarda separado; al instalar la PWA se cachea la interfaz. JSON v1 guarda fotos base64; GeoJSON usa [lon,lat]. Versionar caché y manifest en futuros cambios, no borrar IndexedDB al actualizar.
 Fuente cartográfica alternativa: https://www.openstreetmap.org/copyright (ODbL); municipal: https://datosabiertos.rosario.gob.ar/dataset/e08a2141-b07e-4b70-bb13-b226c00b6713. Revisar condiciones de redistribución antes de empaquetar mapas.
+
+## v1.3.10 — protección y rescate de fotografías (28/12/2026)
+- [x] Copia externa automática configurable de las capturas nuevas; descarga manual desde editor y galería. Carpeta elegida con verificación de contenido cuando el navegador permite escritura; alternativa de descarga con estado explícito no confirmado.
+- [x] ZIP independiente con fotos originales y fichas, exportación parcial identificada como INCOMPLETA y restauración validada por CRC sin reemplazar IDs. Conserva la exportación/importación JSON anterior y reutiliza la importación múltiple de fotos sueltas. Sin migrar ni recrear IndexedDB.
+- [x] No disminuir el recuento esperado por un fallo de lectura; aumentarlo cuando se guarda una foto nueva durante una discrepancia. No considerar una colección incompleta como respaldo completo.
+- [x] Pruebas locales: sintaxis JS, control estático PWA, ZIP/CRC/metadata/colisiones/permisos simulados con Node y ZIP abierto con Python. Se ampliaron pruebas Playwright; ejecución en CI y dispositivo real pendientes al preparar el cambio.
+- [ ] Verificar descarga real de Android instalado, permiso de carpeta donde esté disponible, importación y conservación de las fotos reales. No se ha recuperado ninguna fotografía previa del teléfono ni establecido la causa de la discrepancia.
