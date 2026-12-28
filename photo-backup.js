@@ -1,4 +1,4 @@
-// RR release 1.3.10
+// RR release 1.3.11
 'use strict';
 // Independent originals and a portable, uncompressed ZIP (no external libraries).
 const RRPhotoBackup=(()=>{
@@ -69,9 +69,8 @@ const RRPhotoBackup=(()=>{
   });
   return {rows,incomplete:manifest.incomplete,expectedCount:manifest.expectedCount};
  }
- async function saveInFolder(dir,r){
+ async function saveInFolder(dir,r,name=fileName(r)){
   if(await dir.queryPermission({mode:'readwrite'})!=='granted')throw Error('La carpeta necesita permiso de escritura.');
-  const name=fileName(r);
   try{await dir.getFileHandle(name);throw Error('Ya existe un archivo con ese nombre; no se sobrescribió.');}
   catch(e){if(e.name!=='NotFoundError')throw e;}
   const f=await dir.getFileHandle(name,{create:true}),writer=await f.createWritable();

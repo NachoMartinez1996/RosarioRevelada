@@ -68,3 +68,8 @@ Fuente cartográfica alternativa: https://www.openstreetmap.org/copyright (ODbL)
 - [x] No disminuir el recuento esperado por un fallo de lectura; aumentarlo cuando se guarda una foto nueva durante una discrepancia. No considerar una colección incompleta como respaldo completo.
 - [x] Pruebas locales: sintaxis JS, control estático PWA, ZIP/CRC/metadata/colisiones/permisos simulados con Node y ZIP abierto con Python. Se ampliaron pruebas Playwright; ejecución en CI y dispositivo real pendientes al preparar el cambio.
 - [ ] Verificar descarga real de Android instalado, permiso de carpeta donde esté disponible, importación y conservación de las fotos reales. No se ha recuperado ninguna fotografía previa del teléfono ni establecido la causa de la discrepancia.
+
+## v1.3.11 — copias con ficha y privacidad (28/12/2026)
+- [x] Preferencia persistente para incluir la ficha RR y ubicación en las copias JPEG/PNG (por defecto activada), o producir copia sin metadatos personales. Almacén original intacto.
+- [x] Importación de fotos sueltas recupera ID, GPS, dirección, fecha y campos RR; no duplica ni sobrescribe IDs existentes. ZIP individual para formatos/fichas incompatibles con metadatos embebidos; modo privado rechaza formatos no compatibles.
+- [x] Verificación local: Node con dos imágenes ficticias JPEG/PNG que contienen GPS EXIF, ficha completa, sustitución de metadatos propios, privacidad y formato no compatible. Python/Pillow confirma píxeles idénticos y orientación conservada. Control estático PWA aprobado. Se amplió Playwright para reproducir la eliminación y recuperación de una fotografía; CI y Android instalado pendientes al preparar.
